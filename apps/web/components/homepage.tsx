@@ -586,7 +586,12 @@ export function Homepage({
               Vom Entwurf bis zum Überblick: Ihre Schritte bleiben zusammen.
             </p>
           </div>
-          <div className={s.comparisonScroll}>
+          <div
+            className={s.comparisonScroll}
+            tabIndex={0}
+            role="region"
+            aria-label="Funktionsvergleich – horizontal scrollbar"
+          >
             <table>
               <caption className="sr-only">
                 Einzeldateien und ERechno im Vergleich

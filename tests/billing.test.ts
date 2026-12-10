@@ -156,16 +156,14 @@ it('failed readiness releases the reservation and retry does not double count', 
 });
 it('paid access expires to Free and cancellation at period end retains paid limits', async () => {
   const { p } = await tenant();
-  await db
-    .insert(s.subscriptions)
-    .values({
-      organizationId: p.organizationId,
-      plan: 'STARTER',
-      status: 'ACTIVE',
-      periodStart: new Date(Date.now() - 86400000),
-      periodEnd: new Date(Date.now() + 86400000),
-      cancelAtPeriodEnd: true,
-    });
+  await db.insert(s.subscriptions).values({
+    organizationId: p.organizationId,
+    plan: 'STARTER',
+    status: 'ACTIVE',
+    periodStart: new Date(Date.now() - 86400000),
+    periodEnd: new Date(Date.now() + 86400000),
+    cancelAtPeriodEnd: true,
+  });
   expect(await billing.usage(p)).toMatchObject({ plan: 'STARTER', limit: 25 });
   await db
     .update(s.subscriptions)

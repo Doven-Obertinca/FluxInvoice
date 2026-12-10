@@ -379,16 +379,14 @@ it('rejects competing payment confirmations and duplicate active payment facts',
   ]);
   expect(results.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
   await expect(
-    db
-      .insert(s.paymentObservations)
-      .values({
-        organizationId: p.organizationId,
-        entityType: 'incoming',
-        entityId: doc.id,
-        paidDay: '2026-10-08',
-        amount: '297.50',
-        actorId: p.userId,
-      }),
+    db.insert(s.paymentObservations).values({
+      organizationId: p.organizationId,
+      entityType: 'incoming',
+      entityId: doc.id,
+      paidDay: '2026-10-08',
+      amount: '297.50',
+      actorId: p.userId,
+    }),
   ).rejects.toThrow();
 });
 it('paginates the complete immutable activity timeline without exposing foreign cursors', async () => {

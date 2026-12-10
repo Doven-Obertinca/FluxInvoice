@@ -32,7 +32,7 @@ test('public pages are useful on mobile, private pages stay noindex, and XML sta
     });
   }
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'E-Rechnungkostenlos erstellen',
+    /Weniger Aufwand\.\s*Mehr Zeit fürs Wesentliche\./,
   );
   await page.goto('/kostenlos/xrechnung-anzeigen');
   const transmitted: string[] = [];

@@ -131,7 +131,7 @@ export function Homepage({
       <a className="skip-link" href="#home-main">
         Zum Inhalt
       </a>
-      <div className={s.announcement}>
+      <div className={s.announcement} role="region" aria-label="Neuigkeiten">
         <Link href="/funktionen/autopilot">
           ERechno Autopilot · Weniger Aufwand. Mehr Überblick.{' '}
           <span>Entdecken</span>

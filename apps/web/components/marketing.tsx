@@ -1,3 +1,4 @@
+import { BrandLogo } from './brand-logo';
 import Link from 'next/link';
 import { APP_NAME } from '@flux/shared';
 import { APP_URL, SUPPORT_EMAIL } from '../lib/brand';
@@ -19,8 +20,8 @@ export function Marketing({ children }: { children: React.ReactNode }) {
       </a>
       <header className="marketing-header">
         <Link className="brand" href="/">
+          <BrandLogo />
           {APP_NAME}
-          <span className="brand-dot">●</span>
         </Link>
         <nav aria-label="Öffentliche Navigation">
           <Link href="/xrechnung">XRechnung</Link>
@@ -44,7 +45,11 @@ export function Marketing({ children }: { children: React.ReactNode }) {
       <main id="main">{children}</main>
       <footer className="marketing-footer">
         <p>
-          <strong>{APP_NAME}</strong> · E-Rechnungen einfach gemacht.
+          <span className="brand footer-brand">
+            <BrandLogo />
+            <strong>{APP_NAME}</strong>
+          </span>{' '}
+          · E-Rechnungen einfach gemacht.
         </p>
         <nav aria-label="Weitere Informationen">
           <Link href="/ueber">Über ERechno</Link>

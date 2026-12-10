@@ -1,7 +1,7 @@
 import { APP_NAME, runtimeCapabilities } from '@flux/shared';
 import { WorkspaceTools } from '../../components/workspace-tools';
 import Link from 'next/link';
-import { Layers3 } from 'lucide-react';
+import { BrandLogo } from '../../components/brand-logo';
 import { Navigation } from '../../components/navigation';
 import { principal, service } from '../../lib/server';
 import { SignOut } from '../../components/auth-form';
@@ -20,9 +20,7 @@ export default async function AppLayout({
       </a>
       <aside className="sidebar">
         <Link className="brand" href="/dashboard">
-          <span className="brand-symbol">
-            <Layers3 size={23} />
-          </span>
+          <BrandLogo />
           {APP_NAME}
           {runtimeCapabilities().beta && <small>Beta</small>}
         </Link>

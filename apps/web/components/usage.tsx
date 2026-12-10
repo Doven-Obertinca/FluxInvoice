@@ -31,6 +31,12 @@ export async function Usage({ principal }: { principal: Principal }) {
           </p>
         )}
       </div>
+      <progress
+        className="usage-progress"
+        value={usage.used + usage.reserved}
+        max={Math.max(1, usage.limit)}
+        aria-label="Verwendete und reservierte Rechnungen"
+      />
       <Link className="button button-outline" href="/billing">
         Tarife vergleichen
       </Link>

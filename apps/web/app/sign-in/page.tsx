@@ -1,3 +1,4 @@
+import { BrandLogo } from '../../components/brand-logo';
 import { selectedPlan } from '../../lib/plan-choice';
 import { PLANS } from '@flux/shared';
 import { APP_NAME } from '@flux/shared';
@@ -14,7 +15,7 @@ export default async function Page({
     <main className="auth-layout">
       <div className="auth-art">
         <Link className="brand" href="/">
-          ▧ {APP_NAME}
+          <BrandLogo /> {APP_NAME}
         </Link>
         <div>
           <p className="eyebrow">WENIGER AUFWAND. MEHR ÜBERBLICK.</p>

@@ -1,3 +1,4 @@
+import { BrandLogo } from '../../components/brand-logo';
 import { selectedPlan } from '../../lib/plan-choice';
 import { APP_NAME } from '@flux/shared';
 import { redirect } from 'next/navigation';
@@ -17,7 +18,9 @@ export default async function Onboarding() {
   if (membership) redirect(plan && plan !== 'FREE' ? '/billing' : '/dashboard');
   return (
     <main className="onboarding">
-      <p className="brand">▧ {APP_NAME}</p>
+      <p className="brand">
+        <BrandLogo /> {APP_NAME}
+      </p>
       <p className="eyebrow">01 / IHR ARBEITSBEREICH</p>
       <h1>Bereit für einen klaren Start.</h1>
       <p className="muted">

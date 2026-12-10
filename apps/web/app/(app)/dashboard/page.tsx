@@ -1,4 +1,17 @@
 import { runtimeCapabilities } from '@flux/shared';
+import Decimal from 'decimal.js';
+import {
+  ArrowUpRight,
+  Wallet,
+  Clock3,
+  CircleAlert,
+  Files,
+  Plus,
+} from 'lucide-react';
+import { RevenueChart } from '../../../components/revenue-chart';
+import { db } from '../../../lib/server';
+import { invoices as invoiceSchema } from '@flux/db';
+import { eq, and, sql } from 'drizzle-orm';
 import { MorningBrief } from '../../../components/morning-brief';
 import { Usage } from '../../../components/usage';
 import Link from 'next/link';
@@ -12,62 +25,146 @@ export default async function Dashboard() {
     service.listInvoices(p),
     autopilot.brief(p),
   ]);
+  const monthly = await db
+    .select({
+      month: sql<string>`to_char(${invoiceSchema.issueDate}, 'YYYY-MM')`,
+      amount: sql<string>`coalesce(sum(${invoiceSchema.payable}), 0)::text`,
+    })
+    .from(invoiceSchema)
+    .where(
+      and(
+        eq(invoiceSchema.organizationId, p.organizationId),
+        sql`${invoiceSchema.status} IN ('FINALIZED', 'SENT', 'PAID', 'OVERDUE')`,
+        sql`${invoiceSchema.issueDate} >= date_trunc('month', CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Berlin') - interval '11 months'`,
+        sql`${invoiceSchema.issueDate} <= (CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Berlin')::date`,
+      ),
+    )
+    .groupBy(sql`to_char(${invoiceSchema.issueDate}, 'YYYY-MM')`);
+  const revenue = new Decimal(summary.paid).plus(summary.outstanding);
+  const completion = revenue.isZero()
+    ? 0
+    : new Decimal(summary.paid).div(revenue).mul(100).toNumber();
+  const kpis = [
+    {
+      label: 'Gesamtumsatz',
+      value: displayMoney(revenue.toFixed(2)),
+      note: 'Ausgestelltes Bruttovolumen · gesamt',
+      Icon: Wallet,
+    },
+    {
+      label: 'Offene Beträge',
+      value: displayMoney(summary.outstanding),
+      note: 'Ausgestellt · noch nicht bezahlt',
+      Icon: Clock3,
+    },
+    {
+      label: 'Überfällige Rechnungen',
+      value: displayMoney(summary.overdue),
+      note: 'Offener Betrag nach Fälligkeit',
+      Icon: CircleAlert,
+    },
+    {
+      label: 'Anzahl Rechnungen',
+      value: summary.count,
+      note: 'Alle Rechnungen inklusive Entwürfe',
+      Icon: Files,
+    },
+  ];
   return (
     <>
       <Heading
-        eyebrow="ARBEITSPLATZ"
+        eyebrow="IHR FINANZÜBERBLICK"
         title="Übersicht"
         description="Ihre Rechnungen, offenen Beträge und nächsten Schritte."
       >
         <Link className="button button-primary" href="/invoices/new">
-          Neue Rechnung
+          <Plus size={16} /> Neue Rechnung
         </Link>
       </Heading>
-      <MorningBrief brief={brief} />
-      <Usage principal={p} />
-      <details className="panel">
-        <summary>Rechnungen und Finanzübersicht</summary>
-        <section className="metrics" aria-label="Rechnungskennzahlen">
-          <article>
-            <p>Offene Rechnungen</p>
-            <strong>{displayMoney(summary.outstanding)}</strong>
-            <small>Ausgestellt · noch nicht bezahlt</small>
+      <section className="dashboard-kpis" aria-label="Rechnungskennzahlen">
+        {kpis.map(({ label, value, note, Icon }) => (
+          <article className="panel kpi-card" key={label}>
+            <div className="kpi-label">
+              <span>{label}</span>
+              <Icon size={17} />
+            </div>
+            <strong>{value}</strong>
+            <small>{note}</small>
           </article>
-          <article>
-            <p>Davon überfällig</p>
-            <strong>{displayMoney(summary.overdue)}</strong>
-            <small>Fällig vor dem heutigen Tag</small>
-          </article>
-          <article>
-            <p>Bezahlt</p>
-            <strong>{displayMoney(summary.paid)}</strong>
-            <small>Als bezahlt erfasste Rechnungen</small>
-          </article>
-          <article>
-            <p>Entwurfsvolumen</p>
-            <strong>{displayMoney(summary.total)}</strong>
-            <small>Noch nicht ausgestellte Rechnungen</small>
-          </article>
-        </section>
-        <section className="panel">
+        ))}
+      </section>
+      <div className="analytics-grid">
+        <RevenueChart months={monthly} today={brief.today} />
+        <section className="panel payment-card">
           <div className="section-heading">
-            <h2>
-              Letzte Rechnungen <span className="count">{summary.count}</span>
-            </h2>
-            <Link href="/invoices">Alle Rechnungen</Link>
+            <h2>Zahlungseingänge</h2>
+            <span className="badge green">Gesamt</span>
           </div>
-          {invoices.length ? (
-            <InvoiceTable rows={invoices.slice(0, 6)} />
-          ) : (
-            <Empty
-              title="Noch keine Rechnungen"
-              text="Legen Sie einen Kunden an. ERechno prüft Ihre erste E-Rechnung, bevor Sie sie finalisieren."
-              href="/customers"
-              label="Kunden anlegen"
-            />
+          <p className="muted">Anteil des bezahlten Rechnungsvolumens</p>
+          <div
+            className="payment-gauge"
+            style={
+              {
+                '--completion': `${completion * 3.6}deg`,
+              } as React.CSSProperties
+            }
+          >
+            <div>
+              <strong>
+                {Math.round(completion)}
+                <small>%</small>
+              </strong>
+              <span>bezahlt</span>
+            </div>
+          </div>
+          <div className="payment-legend">
+            <span>
+              <i />
+              Bezahlt
+            </span>
+            <strong>{displayMoney(summary.paid)}</strong>
+          </div>
+          <div className="payment-legend">
+            <span>
+              <i />
+              Offen
+            </span>
+            <strong>{displayMoney(summary.outstanding)}</strong>
+          </div>
+          {revenue.isZero() && (
+            <p className="muted">Noch keine ausgestellten Rechnungen.</p>
           )}
+          <Link className="analytics-link" href="/invoices">
+            Rechnungen ansehen <ArrowUpRight size={15} />
+          </Link>
         </section>
-      </details>
+      </div>
+      <div className="dashboard-lower">
+        <div>
+          <section className="panel">
+            <div className="section-heading">
+              <h2>
+                Letzte Rechnungen <span className="count">{summary.count}</span>
+              </h2>
+              <Link href="/invoices">Alle Rechnungen</Link>
+            </div>
+            {invoices.length ? (
+              <InvoiceTable rows={invoices.slice(0, 6)} />
+            ) : (
+              <Empty
+                title="Noch keine Rechnungen"
+                text="Legen Sie einen Kunden an. ERechno prüft Ihre erste E-Rechnung, bevor Sie sie finalisieren."
+                href="/customers"
+                label="Kunden anlegen"
+              />
+            )}
+          </section>
+        </div>
+        <aside className="dashboard-insights">
+          <MorningBrief brief={brief} />
+          <Usage principal={p} />
+        </aside>
+      </div>
       <div className="bottom-grid">
         <section className="panel">
           <h2>Nächste Schritte</h2>

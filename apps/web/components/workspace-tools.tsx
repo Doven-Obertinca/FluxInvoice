@@ -45,15 +45,13 @@ export function WorkspaceTools() {
     };
   }, [query, open, retry]);
   const matches = result?.query === query ? result : null;
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const list = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   useEffect(() => {
     const saved = localStorage.getItem('flux-theme');
-    const value =
-      saved === 'dark' ||
-      (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
+    const value = saved === 'dark' || !saved;
     document.documentElement.dataset.theme = value ? 'dark' : 'light';
     const key = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -68,13 +66,17 @@ export function WorkspaceTools() {
   }, []);
   const current = pathname.startsWith('/incoming')
     ? 'Eingangsrechnungen'
-    : pathname.startsWith('/invoices')
-      ? 'Rechnungen'
-      : pathname.startsWith('/customers')
-        ? 'Kunden'
-        : pathname.startsWith('/settings')
-          ? 'Einstellungen'
-          : 'Übersicht';
+    : pathname.startsWith('/autopilot')
+      ? 'Autopilot'
+      : pathname.startsWith('/billing')
+        ? 'Tarif & Nutzung'
+        : pathname.startsWith('/invoices')
+          ? 'Rechnungen'
+          : pathname.startsWith('/customers')
+            ? 'Kunden'
+            : pathname.startsWith('/settings')
+              ? 'Einstellungen'
+              : 'Übersicht';
   return (
     <>
       <span className="breadcrumb">

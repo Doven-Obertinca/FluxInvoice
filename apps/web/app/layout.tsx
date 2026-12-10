@@ -12,7 +12,11 @@ export const metadata: Metadata = {
   title: { default: SEO_DEFAULT_TITLE, template: `%s | ${APP_NAME}` },
   description: SEO_DEFAULT_DESCRIPTION,
   icons: {
-    icon: { url: '/favicon.png', type: 'image/png', sizes: '192x192' },
+    icon: [
+      { url: '/favicon-32.png?v=seal-v2', type: 'image/png', sizes: '32x32' },
+      { url: '/favicon.png?v=seal-v2', type: 'image/png', sizes: '48x48' },
+    ],
+    apple: { url: '/apple-touch-icon.png?v=seal-v2', sizes: '180x180' },
   },
   robots: { index: false, follow: false },
   verification: process.env.GOOGLE_SITE_VERIFICATION
